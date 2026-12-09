@@ -104,18 +104,18 @@ def script_url(path):
 from routes import *
 
 # ----------------- 5. Create tables and default admin -----------------
+def seed_admin():
+    """admin / admin123, only for an empty database: checking for the name "admin"
+    recreated it at the next start whenever the first admin had been renamed."""
+    if User.query.first() is None:
+        db.session.add(User(username="admin", password=generate_password_hash("admin123"),
+                            role="admin", status="active"))
+        db.session.commit()
+
+
 with app.app_context():
     db.create_all()
-
-    if not User.query.filter_by(username="admin").first():
-        admin = User(
-            username="admin",
-            password=generate_password_hash("admin123"),
-            role="admin",
-            status="active"
-        )
-        db.session.add(admin)
-        db.session.commit()
+    seed_admin()
 
 # ----------------- 6. Run app -----------------
 if __name__ == "__main__":
